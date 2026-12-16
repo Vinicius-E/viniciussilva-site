@@ -36,7 +36,7 @@ function card({ kicker, title, sub }) {
 const images = [
   {
     file: 'home-en.png',
-    kicker: 'Senior Software Engineer · Full-Stack',
+    kicker: 'Senior Full Stack Engineer · Backend-focused',
     title: 'Vinicius Silva',
     sub: 'Reliable software for real-world operations.',
   },

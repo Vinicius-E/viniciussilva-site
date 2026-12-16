@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "node scripts/resume-check.mjs && astro check && astro build && node scripts/csp.mjs",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name viniciussilva --branch master",
     "build:fast": "node scripts/resume-check.mjs && astro build && node scripts/csp.mjs",
     "security": "node scripts/security-probe.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 4321",

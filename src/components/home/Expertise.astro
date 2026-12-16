@@ -24,7 +24,7 @@ const base = g[4];
   heading={t.expertise.heading}
   intro={t.expertise.intro}
 >
-  <div class="map">
+  <div class="map" id="skills-map" data-map>
     <ol class="map__layers">
       {
         layers.map((layer) => (
@@ -59,13 +59,62 @@ const base = g[4];
       </ul>
     </div>
 
+    <button
+      type="button"
+      class="map__toggle"
+      data-map-toggle
+      data-more={t.expertise.showAll}
+      data-less={t.expertise.showLess}
+      aria-expanded="true"
+      aria-controls="skills-map"
+      hidden
+    >
+      {t.expertise.showLess}
+    </button>
+
     <p class="map__legend">
       <span class="chip__mark chip__mark--on" aria-hidden="true"></span>{t.sys.map.legend}
     </p>
   </div>
 </SectionShell>
 
+<script>
+  // Without JS every skill stays visible; with JS the working-knowledge ones start collapsed.
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  const btn = map?.querySelector<HTMLButtonElement>('[data-map-toggle]');
+  if (map && btn) {
+    const set = (open: boolean) => {
+      map.classList.toggle('is-core', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = (open ? btn.dataset.less : btn.dataset.more) ?? '';
+    };
+    btn.hidden = false;
+    set(false);
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  }
+</script>
+
 <style>
+  .map.is-core .chip:not(.chip--core) {
+    display: none;
+  }
+  .map__toggle {
+    margin-top: var(--space-4);
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 1px solid var(--color-ink-soft);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .map__toggle:hover {
+    border-color: var(--color-accent);
+  }
   .map__layers {
     list-style: none;
     padding: 0;

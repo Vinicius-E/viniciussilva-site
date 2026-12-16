@@ -1,10 +1,10 @@
 ---
 /**
- * THE PEAK. A generic, anonymised architecture that assembles as the visitor
- * scrolls (the hero mesh "becomes the system"). Scroll progress is written to
- * --wp (0..1) by src/scripts/signal.ts; everything else is CSS.
+ * THE PEAK. A generic, anonymised architecture that assembles once when it
+ * enters the viewport (the hero mesh "becomes the system"). Progress is written
+ * to --wp (0..1) by src/scripts/signal.ts; everything else is CSS.
  * Static fallback (no JS / reduced motion): --wp is 1, the full diagram and
- * the full list of steps are shown, nothing is pinned.
+ * the full list of steps are shown.
  */
 import { buildMesh } from '../../lib/mesh';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
@@ -162,7 +162,7 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
 <style>
   .peak {
     --wp: 1;
-    margin-block: var(--space-6) var(--space-8);
+    margin-block: 0 var(--space-6);
   }
   .peak__stage {
     display: grid;
@@ -172,7 +172,7 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
-    padding: var(--space-7) var(--space-6);
+    padding: var(--space-5);
     background-image:
       linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
       linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
@@ -185,10 +185,10 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
     align-items: end;
   }
   .peak__heading {
-    font-size: var(--step-3);
+    font-size: var(--step-2);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 1.02;
+    line-height: 1.05;
     margin-top: var(--space-3);
   }
   .peak__intro {
@@ -207,7 +207,7 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
   .peak__steps li {
     position: relative;
     padding-left: var(--space-4);
-    font-size: var(--step-0);
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
     transition: color var(--dur) var(--ease);
   }
@@ -233,8 +233,7 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
   .peak__svg {
     width: 100%;
     height: auto;
-    max-height: calc(100svh - 330px);
-    min-height: 240px;
+    max-height: 330px;
     overflow: visible;
     --c: clamp(0, calc(var(--wp) * 1.6), 1);
   }
@@ -318,42 +317,8 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
     }
   }
 
-  /* ---- live (pinned) mode: only when JS says motion is OK ---- */
-  :global(.peak--live) {
-    height: 225vh;
-    margin-block: var(--space-5) var(--space-6);
-  }
-  :global(.peak--live) .peak__stage {
-    position: sticky;
-    top: 68px;
-    min-height: calc(100svh - 84px);
-  }
-  :global(.peak--live) .peak__steps {
-    display: grid;
-  }
-  :global(.peak--live) .peak__steps li {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity var(--dur) var(--ease);
-  }
-  :global(.peak--live) .peak__steps li.is-current {
-    opacity: 1;
-  }
-  :global(.peak--live) .peak__steps {
-    border-left: 0;
-    min-height: 3.4em;
-  }
-  :global(.peak--live) .peak__steps li::before {
-    display: none;
-  }
-  :global(.peak--live) .peak__steps li {
-    padding-left: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--step-1);
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-    max-width: 24ch;
+  :global(.peak--off) .pk-pulse {
+    animation-play-state: paused;
   }
 
   @media (max-width: 900px) {
@@ -377,14 +342,10 @@ const stepAt = [0.05, 0.22, 0.4, 0.58, 0.76];
       display: block;
       width: auto;
       max-width: 100%;
-      max-height: 52svh;
-      min-height: 0;
+      max-height: 340px;
       margin-inline: auto;
     }
-    :global(.peak--live) {
-      height: 200vh;
-    }
-    :global(.peak--live) .peak__intro {
+    .peak__intro {
       display: none;
     }
   }

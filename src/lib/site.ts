@@ -36,11 +36,11 @@ export const site = {
     github: 'https://github.com/Vinicius-E',
   },
 
-  // Only the English résumé exists today; every locale links to it (labelled "PDF · EN").
+  // English and Portuguese résumés exist; Spanish links to the English one.
   // Add pt/es files here when real translated versions exist. Use resumeFor(lang) in components.
   resumes: {
     en: '/vinicius-silva-cv-en-us.pdf',
-    pt: '/vinicius-silva-cv-en-us.pdf',
+    pt: '/vinicius-silva-cv-pt-br.pdf',
     es: '/vinicius-silva-cv-en-us.pdf',
   },
   resumePath: '/vinicius-silva-cv-en-us.pdf',

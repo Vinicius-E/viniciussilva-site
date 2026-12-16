@@ -14,7 +14,8 @@ approach **C (Hybrid)** per the approved pre-build specification.
   localized sitemap. The case study is English-only for V1.
 - **Fonts:** self-hosted (Archivo Variable, IBM Plex Sans, IBM Plex Mono),
   latin + latin-ext subsets only
-- **Deploy target:** Cloudflare Pages (static `dist/`), not yet configured
+- **Deploy:** Cloudflare Pages project `viniciussilva` (`npm run deploy`); the
+  old workers.dev Worker (`redirect/`) only 301-redirects there
 
 ## Commands
 

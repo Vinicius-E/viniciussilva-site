@@ -145,7 +145,7 @@ export const portfolio: PortfolioItem[] = [
   "txt": {
    "en": {
     "summary": "Access reviews, subscription audit, cloud cost and incident tracking in one console.",
-    "problem": "Ex-employees with live accounts, licences nobody uses, idle servers and outages that teach nothing.",
+    "problem": "Ex-employees with live accounts, licenses nobody uses, idle servers and outages that teach nothing.",
     "highlight": "The page is the tool: scroll or drag a review bar, watch the savings add up, and finish at a working command line."
    },
    "pt": {
@@ -177,7 +177,7 @@ export const portfolio: PortfolioItem[] = [
    "en": {
     "summary": "Application funnel with fit score, interview practice and polite invoice reminders for solo professionals.",
     "problem": "Applying everywhere, rehearsing at random and chasing late payments awkwardly.",
-    "highlight": "Four first-person verbs set at poster scale and swapped by colour cuts, then the page goes quiet."
+    "highlight": "Four first-person verbs set at poster scale and swapped by color cuts, then the page goes quiet."
    },
    "pt": {
     "summary": "Funil de vagas com nota de aderência, ensaio de entrevistas e lembretes educados de cobrança para quem trabalha por conta própria.",

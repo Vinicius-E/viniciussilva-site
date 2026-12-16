@@ -1,9 +1,9 @@
 /* The page's one script (besides theme/lang/copy/analytics, which stay inline).
    - signal: scroll progress trace + one node per [data-signal] section
-   - peak:   writes --wp (0..1) while the architecture diagram is pinned
+   - peak:   plays --wp (0..1) once when the architecture diagram enters the viewport
    - hero:   writes --px/--py (pointer) and --sy (scroll) for contained parallax
    Native scroll only: no wheel/touch listeners, nothing is ever prevented.
-   Reduced motion: no pinning, no parallax, no pulse; the static page is complete. */
+   Reduced motion: no assembly, no parallax, no pulse; the static page is complete. */
 
 const doc = document.documentElement;
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,42 +53,42 @@ function setStep(i: number) {
 
 /* ---------- peak ---------- */
 const peak = document.querySelector<HTMLElement>('[data-peak]');
-const stage = peak?.querySelector<HTMLElement>('.peak__stage') ?? null;
-const steps = peak ? Array.from(peak.querySelectorAll<HTMLElement>('.peak__steps li')) : [];
-const stepAt = steps.map((li) => Number(li.dataset.at ?? 0));
-if (peak && !calm) peak.classList.add('peak--live');
-let lastCurrent = -2;
-function updatePeak() {
-  if (!peak || !stage || calm) return;
-  const r = peak.getBoundingClientRect();
-  const pinTop = parseFloat(getComputedStyle(stage).top) || 0;
-  const travel = Math.max(1, r.height - stage.offsetHeight);
-  wpTarget = clamp((pinTop - r.top) / travel);
-  if (!wpRaf) wpRaf = requestAnimationFrame(easeWp);
-}
-let wpTarget = 0;
-let wpNow = -1;
-let wpRaf = 0;
-/* ease toward the scroll position so the assembly glides instead of stepping */
-function easeWp() {
-  wpRaf = 0;
-  if (!peak) return;
-  wpNow = wpNow < 0 ? wpTarget : wpNow + (wpTarget - wpNow) * 0.14;
-  if (Math.abs(wpTarget - wpNow) < 0.0008) wpNow = wpTarget;
-  const wp = wpNow;
-  peak.style.setProperty('--wp', wp.toFixed(4));
-  let cur = -1;
-  stepAt.forEach((at, i) => {
-    if (wp >= at) cur = i;
-  });
-  if (cur !== lastCurrent) {
-    lastCurrent = cur;
+if (peak && !calm && 'IntersectionObserver' in window) {
+  const steps = Array.from(peak.querySelectorAll<HTMLElement>('.peak__steps li'));
+  const DURATION = 3200;
+  let played = false;
+  const draw = (wp: number) => {
+    peak.style.setProperty('--wp', wp.toFixed(4));
+    let cur = -1;
+    steps.forEach((li, i) => {
+      if (wp >= Number(li.dataset.at ?? 0)) cur = i;
+    });
     steps.forEach((li, i) => {
       li.classList.toggle('is-on', i <= cur);
-      li.classList.toggle('is-current', i === cur);
+      li.classList.toggle('is-current', wp >= 1 || i === cur);
     });
-  }
-  if (wpNow !== wpTarget) wpRaf = requestAnimationFrame(easeWp);
+  };
+  const play = () => {
+    let t0 = 0;
+    const tick = (now: number) => {
+      t0 ||= now;
+      const wp = clamp((now - t0) / DURATION);
+      draw(wp);
+      if (wp < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  draw(0);
+  new IntersectionObserver(
+    ([entry]) => {
+      peak.classList.toggle('peak--off', !entry.isIntersecting);
+      if (!played && entry.intersectionRatio >= 0.35) {
+        played = true;
+        play();
+      }
+    },
+    { threshold: [0, 0.35] },
+  ).observe(peak);
 }
 
 /* ---------- hero ---------- */
@@ -148,7 +148,6 @@ function frame() {
       }
     }
   }
-  updatePeak();
   updateHero();
 }
 function onScroll() {

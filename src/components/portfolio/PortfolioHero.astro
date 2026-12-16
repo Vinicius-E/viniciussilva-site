@@ -5,7 +5,7 @@
  * separate portrait composition for phones. Decorative; the real navigation is
  * the filter chips and carousel below. Dots are clickable as a pointer shortcut.
  */
-import { projects, suites, pageUi } from '../../lib/portfolio-index';
+import { projectsFor, suitesFor, pageUi } from '../../lib/portfolio-index';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
@@ -15,15 +15,15 @@ const t = useTranslations(lang);
 // Two clusters: real projects (accent) and product suites (each suite's own colour).
 const SHORT: Record<string, string> = {
   hive: 'Hive',
-  'industrial-platform': 'MES / WMS',
+  'industrial-platform': 'Factory Ops',
   paired: 'PAIRED',
   'muriel-imoveis': 'Muriel Imóveis',
   'escala-cor': 'Escala Cor',
 };
 const groups = [
-  { c: 'projects', label: ui.hubProjects, items: projects.map((p) => ({ slug: p.slug, name: SHORT[p.slug] ?? p.slug, a: 'var(--color-accent)' })) },
-  { c: 'suites', label: ui.hubSuites, items: suites.map((s) => ({ slug: s.item.slug, name: s.item.name, a: s.item.accent })) },
-];
+  { c: 'projects', label: ui.hubProjects, items: projectsFor(lang).map((p) => ({ slug: p.slug, name: SHORT[p.slug] ?? p.slug, a: 'var(--color-accent)' })) },
+  { c: 'suites', label: ui.hubSuites, items: suitesFor(lang).map((s) => ({ slug: s.item.slug, name: s.item.name, a: s.item.accent })) },
+].filter((g) => g.items.length > 0);
 
 interface Layout { key: 'wide' | 'tall'; w: number; h: number; centers: [number, number][] }
 const layouts: Layout[] = [
@@ -32,7 +32,9 @@ const layouts: Layout[] = [
 ];
 
 function build(l: Layout) {
-  const hubs = groups.map((g, i) => ({ ...g, x: l.centers[i][0], y: l.centers[i][1] }));
+  // a single cluster sits in the middle of the canvas
+  const centers: [number, number][] = groups.length === 1 ? [[l.w / 2, l.h / 2]] : l.centers;
+  const hubs = groups.map((g, i) => ({ ...g, x: centers[i][0], y: centers[i][1] }));
   const stars: { x: number; y: number; slug: string; name: string; cat: string; a: string; hx: number; hy: number; lx: number; ly: number; anchor: string }[] = [];
   const R = l.key === 'wide' ? 112 : 82;
   hubs.forEach((h, hi) => {

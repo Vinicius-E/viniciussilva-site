@@ -3,13 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from './Hero.astro';
 import SelectedWork from './SelectedWork.astro';
 import AiEngineering from './AiEngineering.astro';
-import EngineeringSnapshot from './EngineeringSnapshot.astro';
 import Experience from './Experience.astro';
 import Expertise from './Expertise.astro';
-import Proof from './Proof.astro';
-import HowIWork from './HowIWork.astro';
-import About from './About.astro';
-import ClosingCta from './ClosingCta.astro';
 import Contact from './Contact.astro';
 import { site } from '../../lib/site';
 import { personLd, webSiteLd } from '../../lib/seo';
@@ -27,14 +22,13 @@ const title = `${site.name} — ${t.role} · ${t.meta.titleSuffix}`;
   jsonLd={[personLd(lang), webSiteLd(lang)]}
 >
   <Hero />
-  <EngineeringSnapshot />
   <SelectedWork />
   <AiEngineering />
   <Experience />
   <Expertise />
-  <Proof />
-  <HowIWork />
-  <About />
-  <ClosingCta />
+  <!-- old deep links: these sections were folded into Contact -->
+  <span id="about"></span>
+  <span id="approach"></span>
+  <span id="proof"></span>
   <Contact />
 </BaseLayout>

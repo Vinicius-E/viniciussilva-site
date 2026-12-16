@@ -1,82 +1,31 @@
 ---
-import { getCollection } from 'astro:content';
 import SectionShell from '../layout/SectionShell.astro';
-import ExperienceEntry from './ExperienceEntry.astro';
 import Button from '../ui/Button.astro';
-import { site, resumeFor } from '../../lib/site';
+import { resumeFor } from '../../lib/site';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-
-const entries = (await getCollection('experience'))
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((e) => {
-    const tr = lang === 'en' ? undefined : e.data.translations?.[lang];
-    return {
-      company: e.data.company,
-      title: tr?.title ?? e.data.title,
-      start: e.data.start,
-      end: e.data.end,
-      context: tr?.context ?? e.data.context,
-      ownership: tr?.ownership ?? e.data.ownership,
-      stack: e.data.stack,
-    };
-  });
-
-const cases = await getCollection('cases', ({ data }) => !data.draft);
-const current = cases.find((c) => c.data.featured) ?? cases[0];
-const caseCta = lang === 'en' ? t.experience.readCase : `${t.experience.readCase} ${t.work.caseInEnglish}`;
 ---
 
 <SectionShell id="experience" label={t.experience.label} heading={t.experience.heading}>
-  {
-    current && (
-      <div class="xp-current" data-reveal>
-        <p class="xp-current__label">{t.experience.currentLabel}</p>
-        <h3 class="xp-current__title">{current.data.title}</h3>
-        <p class="xp-current__meta">
-          {current.data.clientDisplay} · {current.data.location}
-        </p>
-        <p class="xp-current__body">{t.experience.currentBody}</p>
-        <p class="xp-current__cta">
-          <Button
-            href={`/work/${current.id}`}
-            variant="link"
-            analytics="case_open"
-            analyticsLabel={current.id}
-          >
-            {caseCta}
-          </Button>
-        </p>
-      </div>
-    )
-  }
-
-  <p class="xp-heading">{t.experience.employmentHeading}</p>
-  <div class="xp-list">
+  <ol class="xp">
     {
-      entries.map((e) => (
-        <ExperienceEntry
-          company={e.company}
-          title={e.title}
-          start={e.start}
-          end={e.end}
-          context={e.context}
-          ownership={e.ownership}
-          stack={e.stack}
-          presentLabel={t.experience.present}
-          periodTodo={t.experience.periodTodo}
-        />
+      t.experience.items.map((e) => (
+        <li class="xp__row" data-reveal>
+          <p class="xp__dates">{e.dates}</p>
+          <div>
+            <h3 class="xp__role">
+              {e.role} <span class="xp__company">· {e.company}</span>
+            </h3>
+            <p class="xp__line">{e.line}</p>
+          </div>
+        </li>
       ))
     }
-  </div>
+  </ol>
 
-  <p class="xp-links">
-    <Button href={site.socials.linkedin} variant="link" external analytics="out_linkedin">
-      {t.experience.linkedinFull}
-    </Button>
-    <span aria-hidden="true" class="xp-links__sep">·</span>
+  <p class="xp__links">
     <Button href={resumeFor(lang)} variant="link" external download analytics="resume_download">
       {t.experience.downloadResume}
     </Button>
@@ -84,82 +33,42 @@ const caseCta = lang === 'en' ? t.experience.readCase : `${t.experience.readCase
 </SectionShell>
 
 <style>
-  .xp-current {
-    border: 1px solid var(--color-hairline);
-    border-left: 2px solid var(--color-accent);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    padding: var(--space-5);
-    margin-bottom: var(--space-7);
+  .xp {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--color-ink);
   }
-  .xp-current__label {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-accent);
+  .xp__row {
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-hairline);
   }
-  .xp-current__title {
-    font-size: var(--step-1);
-    margin-top: 8px;
-  }
-  .xp-current__meta {
+  .xp__dates {
     font-family: var(--font-mono);
     font-size: 0.74rem;
+    letter-spacing: 0.06em;
     color: var(--color-steel);
-    margin-top: 4px;
+    padding-top: 0.25em;
   }
-  .xp-current__body {
+  .xp__role {
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+  .xp__company {
+    color: var(--color-accent);
+  }
+  .xp__line {
+    margin-top: 2px;
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
-    margin-top: var(--space-3);
-    max-width: 62ch;
   }
-  .xp-current__cta {
+  .xp__links {
     margin-top: var(--space-4);
   }
-  .xp-heading {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-steel);
-    margin-bottom: var(--space-3);
-  }
-  /* timeline: a vertical trace with a node per role */
-  .xp-list {
-    position: relative;
-    margin-left: 6px;
-    padding-left: var(--space-6);
-    border-left: 1px solid var(--color-ink-soft);
-  }
-  .xp-list :global(.xp-entry.xp-entry) {
-    position: relative;
-    padding-left: 0;
-  }
-  .xp-list :global(.xp-entry__bar.xp-entry__bar) {
-    display: none;
-  }
-  .xp-list :global(.xp-entry)::before {
-    content: '';
-    position: absolute;
-    left: calc(-1 * var(--space-6) - 5px);
-    top: calc(var(--space-5) + 0.55em);
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--color-ground);
-    border: 2px solid var(--color-accent);
-  }
-  .xp-list :global(.xp-entry:first-child)::before {
-    background: var(--color-accent);
-  }
-  .xp-links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-top: var(--space-6);
-  }
-  .xp-links__sep {
-    color: var(--color-hairline);
+  @media (min-width: 860px) {
+    .xp__row {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
   }
 </style>

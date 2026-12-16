@@ -1,11 +1,11 @@
 ---
-title: Industrial Operations Platform
+title: Factory Operations Platform
 clientDisplay: Industrial Manufacturing Client
 location: Santa Catarina, Brazil
 summary: >-
-  A modular, on-premise MES/WMS platform for an injection-moulding manufacturer.
+  A modular, on-premise factory operations platform (MES and WMS) for an injection-molding manufacturer.
   It began as a solution for managing storage and the finishing area and grew
-  into warehouse management, production planning and a machine-monitoring pilot,
+  into warehouse management, molds and products, production planning, real-time machine monitoring and document management,
   spanning web and mobile.
 role: Sole engineer, discovery to production
 timeline: null
@@ -39,24 +39,24 @@ screenshots:
   - { src: null, alt: "Mobile app on the floor", caption: "Mobile — movements recorded where the work happens." }
   - { src: null, alt: "Movement history and audit", caption: "History — every movement, with who and when." }
 today:
-  - Configurable location structures with parameterisation
-  - Material and mould location tracking
+  - Configurable location structures with parameterization
+  - Material and mold location tracking
   - Auditable movement history
   - Role-based access and permissions
   - Reports with filtering and export (PDF, CSV, Excel)
   - Attention / low-stock alerts
-  - 2D and 3D visualisation of the physical layout
-  - Web and mobile clients with synchronisation
+  - 2D and 3D visualization of the physical layout
+  - Web and mobile clients with synchronization
   - Real-time updates across clients
-  - "Machine monitoring, pilot in validation on one machine: a Node.js edge app reads machine digital inputs and outputs every 300 ms (HTTP and Modbus-TCP), detects cycles with delay alerts at +10% / +15%, buffers offline in SQLite and resends automatically"
+  - "Machine monitoring, live in production on a pilot injection molding machine: edge collector, offline-safe queue with automatic reconnection, cycle counting without duplicates even after failures"
   - Idempotent, sequence-validated event ingestion on the backend
-  - "Production planning (PCP): work-order lifecycle, per-machine drag-and-drop queue, PDF work-order import from the ERP, downtime and scrap tracking, live progress against target cycle time"
-  - "2,400+ automated tests: edge app (80+), backend (490+, JUnit 5 / Mockito) and UI (1,900+, Jest), written in an AI-assisted workflow with Claude Code and Codex"
+  - "Production planning (PCP): work-order lifecycle, per-machine drag-and-drop queue, work orders linked from the client's ERP, downtime and scrap tracking, live progress against target cycle time"
+  - "2,400+ automated tests, written in an AI-assisted workflow with Claude Code and Codex"
   - Documentation site for the client, with a plain-language user manual and a full API reference (OpenAPI)
 planned:
-  - Scaling machine monitoring from the pilot machine to the full fleet
-  - Moving machine communication from HTTP to MQTT
-  - Multi-machine production planning
+  - Full machine fleet (38 machines registered)
+  - MQTT messaging
+  - Two-way ERP integration
   - OEE / MTBF / MTTR indicators
 ---
 
@@ -68,11 +68,11 @@ import Todo from '../../components/ui/Todo.astro';
 
 ## Context
 
-The client manufactures using injection moulding. Materials and moulds move
+The client manufactures using injection molding. Materials and molds move
 through storage and a finishing area in high volume, and their location was
 tracked informally — spreadsheets, labels, and the memory of the people who
 work there. That works until it doesn't: as volume grew, finding a specific
-material or mould, knowing what had happened to it, and holding movements
+material or mold, knowing what had happened to it, and holding movements
 accountable all became slower and less reliable.
 
 The engagement started narrow — manage storage and the finishing area — and
@@ -84,12 +84,12 @@ grew, one validated step at a time, into an operational platform.
 I framed the problem in three layers, because each one pulls the design in a
 different direction:
 
-- **Operational.** Where is a given material or mould right now? What happened
+- **Operational.** Where is a given material or mold right now? What happened
   to it — every move, in order? Who moved it, and from where to where?
 - **Structural.** The physical layout is not fixed. Rows are added, levels are
   re-sized, whole areas are re-purposed. The system has to absorb that without
   a code change or a developer in the loop.
-- **Organisational.** Several roles touch the same data with different rights,
+- **Organizational.** Several roles touch the same data with different rights,
   and every change has to leave an auditable trail.
 
 ## Constraints
@@ -105,8 +105,8 @@ different direction:
   over code wherever a layout or a process might shift.
 - **Auditability is not negotiable.** "What happened to this?" must always have
   a complete, ordered answer.
-- **It has to stay cheap to run.** A small managed database and static hosting —
-  no heavy infrastructure to justify.
+- **It has to stay cheap to run.** It is deployed on-premise on the factory
+  network, with no heavy infrastructure to justify.
 
 ## Approach
 
@@ -121,7 +121,7 @@ different direction:
 - **Give the layout a visual form** — 2D for speed, 3D for spatial understanding
   — both driven by the same structure data, not a separate drawing.
 - **Deliver it where the work is:** web for administration and reporting, a
-  mobile client for the floor, with synchronisation and explicit handling of
+  mobile client for the floor, with synchronization and explicit handling of
   conflicting edits.
 
 ## Architecture
@@ -140,15 +140,15 @@ people refreshing.
   items={[
     {
       decision: "Model the location hierarchy as data, not as a fixed schema per layout",
-      why: "Operations can re-parameterise areas, rows, levels and slots themselves — no deployment, no developer.",
+      why: "Operations can re-parameterize areas, rows, levels and slots themselves — no deployment, no developer.",
       tradeoff: "Richer validation and recursive queries; the model is more abstract to reason about.",
-      reconsider: "If layouts stabilise for good and the flexibility goes unused, a flatter model would be simpler.",
+      reconsider: "If layouts stabilize for good and the flexibility goes unused, a flatter model would be simpler.",
     },
     {
       decision: "Optimistic locking on stock items (a version on each row), not pessimistic locks",
       why: "Several devices edit concurrently without holding database locks; a conflict surfaces as a 409 the client resolves.",
       tradeoff: "Clients must implement version-conflict handling and a retry/merge UX.",
-      reconsider: "If write contention concentrates on a few hot rows, a queue or per-aggregate serialisation may beat retries.",
+      reconsider: "If write contention concentrates on a few hot rows, a queue or per-aggregate serialization may beat retries.",
     },
     {
       decision: "Append-only movement history as the source of truth",
@@ -173,7 +173,7 @@ people refreshing.
 
 ## Implementation
 
-Work went in small, verifiable slices, each with tests that prove a behaviour
+Work went in small, verifiable slices, each with tests that prove a behavior
 rather than chase a coverage number:
 
 - **Domain rules in the service layer**, with contract tests around structure
@@ -200,14 +200,14 @@ the least interesting part.
 What is running in production today:
 
 <ul class="check">
-  <li>Configurable location structures with parameterisation (area → row → grid → level → slot)</li>
-  <li>Material and mould location tracking</li>
+  <li>Configurable location structures with parameterization (area → row → grid → level → slot)</li>
+  <li>Material and mold location tracking</li>
   <li>Auditable movement history — every move, with who and when</li>
   <li>Role-based access and permissions</li>
   <li>Reports with filtering and export to PDF, CSV and Excel</li>
   <li>Attention alerts for stock that needs review</li>
-  <li>2D and 3D visualisation of the physical layout, from the same structure data</li>
-  <li>Web and mobile clients with synchronisation</li>
+  <li>2D and 3D visualization of the physical layout, from the same structure data</li>
+  <li>Web and mobile clients with synchronization</li>
   <li>Real-time updates across connected clients</li>
 </ul>
 
@@ -225,34 +225,37 @@ What is running in production today:
 
 ## Outcome
 
-The operations team can locate materials and moulds, see exactly how stock has
+Delivered to production in stages: warehouse management (March
+2026); multi-sector operations, 3D warehouse view and audit trail (August 2026);
+and real-time machine monitoring with production tracking (October 2026).
+
+The operations team can locate materials and molds, see exactly how stock has
 moved and who moved it, and re-shape the storage structure themselves as the
 floor changes — without waiting on a release. The platform is in active use
 and continues to evolve with the operation.
 
 ## Machine monitoring and production planning
 
-<Banner tone="warn" label="Pilot in validation">
-Machine monitoring runs on **one pilot machine** and is still being validated
-with the client. It is not presented as a fleet-wide capability.
-</Banner>
+Machine monitoring is **live in production on a pilot injection molding
+machine**. The full fleet (38 machines registered) is planned. Production hardening (HTTPS,
+security, deployment) is in progress.
 
-- **Edge application (Node.js).** Reads the machine's digital inputs and
-  outputs every 300 ms over HTTP and Modbus-TCP, detects cycles, and raises
-  delay alerts at +10% and +15% over the target cycle time.
+- **Edge collector (Node.js).** Reads machine digital inputs and outputs every 300 ms and detects cycles, with delay alerts at
+  +10% and +15% over the target cycle time.
 - **Offline first.** Events are buffered in SQLite on the edge and resent
-  automatically when the connection returns.
+  automatically when the connection returns, with automatic reconnection.
 - **Idempotent ingestion.** The backend validates events by sequence, so a
-  resend never counts a cycle twice.
+  resend or a failure never counts a cycle twice.
 - **Production planning (PCP).** Work-order lifecycle, a per-machine
-  drag-and-drop queue, PDF work-order import from the ERP, downtime and scrap
-  tracking, live progress against target cycle time, and completion estimates.
+  drag-and-drop queue, work orders linked from the client's ERP, downtime and
+  scrap tracking, a live dashboard for the planning team, and completion
+  estimates.
 
 ## Tests and documentation
 
 The platform was built with an AI-assisted workflow (Claude Code and Codex) and
-carries 2,400+ automated tests: 80+ on the edge app, 490+ on the backend
-(JUnit 5 / Mockito) and 1,900+ on the UI (Jest).
+carries 2,400+ automated tests (JUnit 5 / Mockito on the backend, Jest on the
+UI).
 
 The client also has a documentation site: a user manual in plain language,
 built from the real screens, and a full API reference with the OpenAPI
@@ -266,9 +269,9 @@ The following is planned with the client. It is **not** part of the running
 system and is not presented as a delivered capability.
 </Banner>
 
-- Scaling machine monitoring from the pilot machine to the full fleet
-- Moving machine communication from HTTP to MQTT
-- Multi-machine production planning
+- Full machine fleet (38 machines registered)
+- MQTT messaging
+- Two-way ERP integration
 - OEE / MTBF / MTTR indicators
 
 The current architecture — events as the source of truth, a realtime channel

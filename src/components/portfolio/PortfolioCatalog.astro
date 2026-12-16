@@ -1,19 +1,23 @@
 ---
 /**
- * Product suites: three suites (four modules each) that stay in the index, the
- * Control Tower as a companion system, and a quiet archive line.
+ * Product suites: three suites (four modules each), Portuguese only.
+ * Nothing is rendered when a language lists no suites.
  * Which suites are listed is decided in src/lib/portfolio-index.ts.
  */
 import { portfolioCategories } from '../../lib/portfolio-data';
-import { suites, companion, archive, itemHref, pageUi } from '../../lib/portfolio-index';
+import { suitesFor, itemHref, pageUi } from '../../lib/portfolio-index';
 import { getLangFromUrl } from '../../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const ui = pageUi[lang];
+const suites = suitesFor(lang);
 ---
 
-<section class="cat" id="suites" data-signal={ui.suites.label} aria-labelledby="cat-title">
+{suites.length > 0 && (
+<section class="cat" id="suites" data-signal={ui.suites.label} aria-label={ui.suites.label}>
   <div class="wrap">
+    {suites.length > 0 && (
+      <>
     <header class="cat__head" data-reveal>
       <p class="mono-label">{ui.suites.label}</p>
       <h2 id="cat-title" class="cat__title">{ui.suites.heading}</h2>
@@ -46,25 +50,12 @@ const ui = pageUi[lang];
         ))
       }
     </ul>
+      </>
+    )}
 
-    <p class="cat__extra" data-reveal>
-      {ui.companion}
-      <a href={itemHref(companion, lang)} target="_blank" rel="noopener">
-        {companion.name} <span aria-hidden="true">↗</span><span class="sr-only"> ({ui.newTab})</span>
-      </a>
-    </p>
-    <p class="cat__extra cat__extra--quiet" data-reveal>
-      {ui.archive}
-      {
-        archive.map((p) => (
-          <a href={itemHref(p, lang)} target="_blank" rel="noopener">
-            {p.name} <span aria-hidden="true">↗</span><span class="sr-only"> ({ui.newTab})</span>
-          </a>
-        ))
-      }
-    </p>
   </div>
 </section>
+)}
 
 <style>
   .cat {
@@ -182,22 +173,5 @@ const ui = pageUi[lang];
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-accent);
-  }
-  .cat__extra {
-    margin-top: var(--space-6);
-    color: var(--color-ink-soft);
-    max-width: var(--measure);
-  }
-  .cat__extra--quiet {
-    margin-top: var(--space-3);
-    color: var(--color-steel);
-    font-size: var(--step--1);
-  }
-  .cat__extra a {
-    display: inline-block;
-    padding-block: 13px;
-    margin-left: 6px;
-    color: var(--color-accent);
-    white-space: nowrap;
   }
 </style>

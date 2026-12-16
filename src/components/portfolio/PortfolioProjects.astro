@@ -3,12 +3,13 @@
  * Real projects, shown before the product suites. Each one separates what
  * EXISTS from limits / roadmap. Data: src/lib/portfolio-index.ts.
  */
-import { projects, pageUi } from '../../lib/portfolio-index';
+import { projectsFor, pageUi } from '../../lib/portfolio-index';
 import { getLangFromUrl, localizePath } from '../../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const ui = pageUi[lang];
 const L = ui.l;
+const projects = projectsFor(lang);
 ---
 
 <section class="pj" id="projects" data-signal={ui.projects.label} aria-labelledby="pj-title">

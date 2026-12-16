@@ -66,9 +66,9 @@ export function caseArticleLd(opts: {
     '@type': 'Article',
     headline: opts.title,
     description: opts.description,
-    about: 'Industrial operations software',
+    about: 'Factory operations software',
     url: abs(opts.path),
-    image: abs(opts.image ?? '/og/case-industrial.png'),
+    image: abs(opts.image ?? '/og/case-industrial-v3.png'),
     author: { '@type': 'Person', name: site.legalName, url: site.url },
     publisher: { '@type': 'Person', name: site.legalName },
     // datePublished intentionally omitted — TODO[verify] with Vinicius before adding.
