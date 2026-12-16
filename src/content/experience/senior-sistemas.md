@@ -5,7 +5,7 @@ start: Sep 2025
 end: Jul 2026
 order: 1
 context: >-
-  Previous role. I worked on the document management (GED/ECM) and
+  Previous role. I worked on the document management (GED/SIGN) and
   digital-signature products of one of Brazil's largest ERP vendors, used by
   thousands of corporate accounts. The suite spanned dozens of interdependent
   microservices; I worked across 12 of its components (5 Angular front ends and
@@ -36,7 +36,7 @@ translations:
     title: Desenvolvedor de Software IV
     context: >-
       Experiência anterior. Trabalhei nos produtos de gestão de documentos
-      (GED/ECM) e assinatura digital de uma das maiores fornecedoras de ERP do
+      (GED/SIGN) e assinatura digital de uma das maiores fornecedoras de ERP do
       Brasil, usados por milhares de contas corporativas. A suíte reunia dezenas
       de microsserviços interdependentes; atuei em 12 dos seus componentes (5
       front-ends Angular e 7 serviços Spring Boot).
@@ -54,7 +54,7 @@ translations:
     title: Desarrollador de Software IV
     context: >-
       Experiencia anterior. Trabajé en los productos de gestión documental
-      (GED/ECM) y firma digital de uno de los mayores proveedores de ERP de
+      (GED/SIGN) y firma digital de uno de los mayores proveedores de ERP de
       Brasil, usados por miles de cuentas corporativas. La suite reunía decenas
       de microservicios interdependientes; trabajé en 12 de sus componentes (5
       front-ends Angular y 7 servicios Spring Boot).
